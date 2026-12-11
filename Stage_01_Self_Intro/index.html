@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Nam Yi Wook — IT infrastructure, networking and cybersecurity portfolio"
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <title>남이욱 | IT Infrastructure & Security Portfolio</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1220;
+        --panel: #111c2e;
+        --panel2: #16243a;
+        --line: #30445e;
+        --text: #f2f6fc;
+        --muted: #c0ccda;
+        --accent: #83e0cf;
+        --link: #a9caff;
+        --max: 1160px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 85% 0%, #1b3551 0, transparent 38%),
+          var(--bg);
+        color: var(--text);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(var(--max), calc(100% - 44px));
+        margin-inline: auto;
+      }
+      header {
+        min-height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+      }
+      .brand span {
+        color: var(--accent);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 17px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        font-size: 13px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      select {
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid #617894;
+        border-radius: 9px;
+        padding: 8px 28px 8px 10px;
+        font: inherit;
+        font-size: 13px;
+      }
+      main {
+        padding: 22px 0 48px;
+      }
+      .panel {
+        background: linear-gradient(
+          145deg,
+          rgba(20, 34, 54, 0.98),
+          rgba(14, 25, 42, 0.98)
+        );
+        border: 1px solid var(--line);
+        border-radius: 17px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 17px;
+      }
+      .intro {
+        padding: 23px 25px;
+      }
+      .snapshot {
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(30px, 3.6vw, 43px);
+        line-height: 1.08;
+        margin: 9px 0 8px;
+        letter-spacing: -0.035em;
+      }
+      .role {
+        font-size: 16px;
+        color: #e1eaf5;
+        margin: 0 0 9px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 13px;
+        max-width: 680px;
+        margin: 0;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 13px;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 4px 8px;
+        border: 1px solid #46617d;
+        border-radius: 99px;
+        color: #e0eaf5;
+        background: #14253a;
+      }
+      .snapshot h2 {
+        font-size: 13px;
+        margin: 0 0 9px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .metric strong {
+        color: var(--accent);
+        font-weight: 700;
+        text-align: right;
+      }
+      .snapshot-note {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 10px 0 0;
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 12px;
+        margin: 19px 0 9px;
+      }
+      .section-head h2 {
+        font-size: 17px;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .section-head p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .card {
+        padding: 14px 15px;
+        min-width: 0;
+      }
+      .num {
+        font-size: 10px;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+        font-weight: 800;
+      }
+      .card h3 {
+        font-size: 14px;
+        margin: 5px 0 7px;
+      }
+      .sar {
+        font-size: 11px;
+        color: #dce6f2;
+        display: grid;
+        gap: 4px;
+      }
+      .sar b {
+        color: var(--accent);
+      }
+      .evidence {
+        margin-top: 9px;
+      }
+      .evidence button {
+        background: #1a3449;
+        border: 1px solid #59758f;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 9px;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .evidence button:hover {
+        border-color: var(--accent);
+      }
+      .evidence-detail {
+        font-size: 11px;
+        color: #e2ebf5;
+        margin: 8px 0 0;
+        padding: 8px 9px;
+        background: #0d1929;
+        border-radius: 8px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+      }
+      .project {
+        padding: 15px 17px;
+      }
+      .project h3 {
+        font-size: 14px;
+        margin: 2px 0 5px;
+      }
+      .project .sub {
+        font-size: 10px;
+        color: var(--accent);
+        font-weight: 750;
+        letter-spacing: 0.08em;
+      }
+      .project p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .project ul {
+        padding-left: 17px;
+        margin: 8px 0 0;
+        color: #dce6f2;
+        font-size: 11px;
+      }
+      .resources {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .resource {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 13px 14px;
+        min-height: 112px;
+      }
+      .resource h3 {
+        font-size: 13px;
+        margin: 0;
+      }
+      .resource p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0;
+        flex: 1;
+      }
+      .resource a {
+        font-size: 11px;
+        font-weight: 750;
+        align-self: flex-start;
+      }
+      .credentials {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .credential {
+        padding: 9px 11px;
+        font-size: 11px;
+      }
+      .credential small {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 2px;
+      }
+      .scope {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+      }
+      .scope article {
+        padding: 14px 16px;
+      }
+      .scope h3 {
+        font-size: 13px;
+        margin: 0 0 7px;
+      }
+      .scope ul {
+        padding-left: 17px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 15px 0 24px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .grid3 {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          min-height: 0;
+        }
+        .resources {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 620px) {
+        .wrap {
+          width: min(var(--max), calc(100% - 28px));
+        }
+        header {
+          padding: 10px 0;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .brand {
+          font-size: 14px;
+        }
+        nav {
+          justify-content: flex-start;
+          gap: 12px;
+        }
+        nav a {
+          font-size: 11px;
+        }
+        .intro {
+          padding: 19px;
+        }
+        .snapshot {
+          padding: 17px;
+        }
+        .section-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .columns,
+        .scope {
+          grid-template-columns: 1fr;
+        }
+        .resources,
+        .credentials {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">YIW<span>OOK</span> / PORTFOLIO</div>
+        <nav aria-label="ページ内ナビゲーション" id="page-nav">
+          <a href="#strengths" data-i18n="navStrengths">強み</a>
+          <a href="#projects" data-i18n="navProjects">プロジェクト</a>
+          <a href="#resources" data-i18n="navResources">資料</a>
+          <a href="#credentials" data-i18n="navCredentials">資格</a>
+          <a href="#scope" data-i18n="navScope">公開範囲</a>
+          <label
+            for="language"
+            class="visually-hidden"
+            data-i18n="languageLabel"
+            >表示言語</label
+          >
+          <select id="language" aria-label="표시 언어">
+            <option value="ko">한국어</option>
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+          </select>
+        </nav>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="main-title">
+          <div class="panel intro">
+            <div class="eyebrow" data-i18n="eyebrow">
+              IT INFRASTRUCTURE · SECURITY
+            </div>
+            <h1 id="main-title"><span data-i18n="displayName">남이욱</span></h1>
+            <p class="role" data-i18n="role">
+              시스템과 네트워크를 이해하고 문제의 원인을 추적하는 인프라·보안
+              엔지니어 지망생
+            </p>
+            <p class="lead" data-i18n="lead">
+              호주에서 IT 학사와 사이버보안 석사를 마쳤습니다. Linux, 네트워크,
+              시스템 관리 및 보안 분야의 지식을 실습과 프로젝트로 확장하고
+              있으며, 문제를 분석하고 검증한 과정을 기록하는 것을 중요하게
+              생각합니다.
+            </p>
+            <div class="tags">
+              <span class="tag">Linux / RHCSA</span
+              ><span class="tag">Networking</span
+              ><span class="tag">Windows Server</span
+              ><span class="tag">Cloud</span
+              ><span class="tag">Cybersecurity</span>
+            </div>
+          </div>
+          <aside
+            class="panel snapshot"
+            aria-label="Profile summary"
+            data-i18n-aria="snapshotTitle"
+          >
+            <div>
+              <h2 data-i18n="snapshotTitle">PROFILE SNAPSHOT</h2>
+              <div class="metric">
+                <span data-i18n="education">학력</span
+                ><strong data-i18n="educationValue"
+                  >IT 학사 · 사이버보안 석사</strong
+                >
+              </div>
+              <div class="metric">
+                <span data-i18n="focus">관심 분야</span
+                ><strong data-i18n="focusValue"
+                  >인프라 · 네트워크 · 보안</strong
+                >
+              </div>
+              <div class="metric">
+                <span data-i18n="approach">업무 접근</span
+                ><strong data-i18n="approachValue">분석 · 검증 · 문서화</strong>
+              </div>
+              <div class="metric">
+                <span data-i18n="languages">언어</span
+                ><strong data-i18n="languagesValue">한국어 · 일본어</strong>
+              </div>
+            </div>
+            <p class="snapshot-note" data-i18n="snapshotNote">
+              영어 능력 등 별도 어학 수준을 강조하지 않고, 호주 대학 학력과
+              일본어 관련 자격만 기재했습니다.
+            </p>
+          </aside>
+        </section>
+
+        <section id="strengths">
+          <div class="section-head">
+            <h2 data-i18n="strengthTitle">강점과 실제 경험</h2>
+            <p data-i18n="strengthSub">상황 · 행동 · 결과 및 근거</p>
+          </div>
+          <div class="grid3">
+            <article class="panel card">
+              <div class="num">01 / TROUBLESHOOTING</div>
+              <h3 data-i18n="s1Title">문제 해결과 원인 분석</h3>
+              <div class="sar">
+                <div>
+                  <b data-i18n="situation">상황</b>
+                  <span data-i18n="s1S"
+                    >VLAN과 라우팅을 사용하는 가상 네트워크에서 장비 간 통신을
+                    구성해야 했습니다.</span
+                  >
+                </div>
+                <div>
+                  <b data-i18n="action">행동</b>
+                  <span data-i18n="s1A"
+                    >VLAN, trunk, 라우팅 테이블과 OSPF 경로를 확인하고 ping 및
+                    show 명령으로 구간별 상태를 점검했습니다.</span
+                  >
+                </div>
+                <div>
+                  <b data-i18n="result">결과</b>
+                  <span data-i18n="s1R"
+                    >통신이 되지 않는 구간을 좁히고 설정을 수정·검증하는 과정을
+                    실습 기록으로 남겼습니다.</span
+                  >
+                </div>
+              </div>
+              <div class="evidence">
+                <button
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="proof1"
+                  data-i18n="showEvidence"
+                >
+                  근거 보기
+                </button>
+                <p
+                  class="evidence-detail"
+                  id="proof1"
+                  hidden
+                  data-i18n="proof1"
+                >
+                  Cisco Packet Tracer VLAN, trunk, Router-on-a-Stick 및 OSPF
+                  실습 기록.
+                </p>
+              </div>
+            </article>
+            <article class="panel card">
+              <div class="num">02 / SECURITY & LEARNING</div>
+              <h3 data-i18n="s2Title">지속적인 학습과 기술 문서화</h3>
+              <div class="sar">
+                <div>
+                  <b data-i18n="situation">상황</b>
+                  <span data-i18n="s2S"
+                    >사이버 사고 대응 및 디지털 포렌식 프로젝트에서 시스템
+                    흔적과 디지털 증거를 분석해야 했습니다.</span
+                  >
+                </div>
+                <div>
+                  <b data-i18n="action">행동</b>
+                  <span data-i18n="s2A"
+                    >Autopsy, USB Historian, Registry Explorer 등 도구를 활용해
+                    아티팩트를 확인하고 분석 과정을 정리했습니다.</span
+                  >
+                </div>
+                <div>
+                  <b data-i18n="result">결과</b>
+                  <span data-i18n="s2R"
+                    >분석 내용과 도구 사용 과정을 보고서 및 프로젝트 자료로
+                    문서화했습니다.</span
+                  >
+                </div>
+              </div>
+              <div class="evidence">
+                <button
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="proof2"
+                  data-i18n="showEvidence"
+                >
+                  근거 보기
+                </button>
+                <p
+                  class="evidence-detail"
+                  id="proof2"
+                  hidden
+                  data-i18n="proof2"
+                >
+                  Cyber Incident Response Manager 과정 및 Project Ares Battle
+                  Room 9의 포렌식 문서와 실습 자료.
+                </p>
+              </div>
+            </article>
+            <article class="panel card">
+              <div class="num">03 / RESPONSIBILITY</div>
+              <h3 data-i18n="s3Title">책임감과 협업</h3>
+              <div class="sar">
+                <div>
+                  <b data-i18n="situation">상황</b>
+                  <span data-i18n="s3S"
+                    >호주 학교 현장 지원 업무에서 정해진 작업을 정확히 수행하는
+                    것이 중요했습니다.</span
+                  >
+                </div>
+                <div>
+                  <b data-i18n="action">행동</b>
+                  <span data-i18n="s3A"
+                    >담당 구역과 주변 환경을 함께 살피고, 필요한 사항을 확인하며
+                    동료 및 교직원과 협력했습니다.</span
+                  >
+                </div>
+                <div>
+                  <b data-i18n="result">결과</b>
+                  <span data-i18n="s3R"
+                    >일상적인 업무를 책임감 있게 마무리하고, 이용 환경을
+                    세심하게 살피는 태도를 갖추게 되었습니다.</span
+                  >
+                </div>
+              </div>
+              <div class="evidence">
+                <button
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="proof3"
+                  data-i18n="showEvidence"
+                >
+                  근거 보기
+                </button>
+                <p
+                  class="evidence-detail"
+                  id="proof3"
+                  hidden
+                  data-i18n="proof3"
+                >
+                  호주 학교 현장 지원 및 근무 경험을 바탕으로 한 업무
+                  사례입니다. 공개 자료에는 제3자의 개인정보를 포함하지
+                  않습니다.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="projects">
+          <div class="section-head">
+            <h2 data-i18n="projectTitle">프로젝트와 실습</h2>
+            <p data-i18n="projectSub">학습 내용을 구체적인 작업으로 정리</p>
+          </div>
+          <div class="columns">
+            <article class="panel project">
+              <div class="sub">NETWORK / CISCO PACKET TRACER</div>
+              <h3 data-i18n="p1Title">라우팅 및 VLAN 네트워크 실습</h3>
+              <p data-i18n="p1Text">
+                가상 네트워크에서 VLAN, trunk 및 라우팅을 구성하고 특정 네트워크
+                대역의 통신 문제를 점검했습니다.
+              </p>
+              <ul>
+                <li data-i18n="p1a">VLAN 및 trunk 설정 검증</li>
+                <li data-i18n="p1b">라우팅 테이블과 OSPF 경로 확인</li>
+                <li data-i18n="p1c">
+                  ping 및 show 명령을 이용한 장애 범위 점검
+                </li>
+              </ul>
+            </article>
+            <article class="panel project">
+              <div class="sub">DATABASE / ACS WIL</div>
+              <h3 data-i18n="p2Title">MySQL 데이터베이스 관리</h3>
+              <p data-i18n="p2Text">
+                팀 프로젝트에서 데이터베이스 관리자 역할을 맡아 데이터 구조와
+                기본 관리 작업을 수행했습니다.
+              </p>
+              <ul>
+                <li data-i18n="p2a">ERD, 테이블 생성 및 CRUD</li>
+                <li data-i18n="p2b">기본 사용자 권한 관리</li>
+                <li data-i18n="p2c">백업·복구 및 팀 작업 기록</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section id="resources">
+          <div class="section-head">
+            <h2 data-i18n="resourcesTitle">자료 및 작업물</h2>
+            <p data-i18n="resourcesSub">
+              프로젝트 문서, 학업 자료 및 발표 영상
+            </p>
+          </div>
+          <div class="resources">
+            <article class="panel resource">
+              <h3 data-i18n="r1Title">S-CORE 과정 자료</h3>
+              <p data-i18n="r1Text">
+                그룹 과제와 개인 과제를 포함한 교육 과정 작업물입니다.
+              </p>
+              <a
+                href="https://drive.google.com/drive/folders/1ZQR6YPfmYcy4wdp9evITYPRL6thEfn_G?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="openDrive"
+                >Google Drive에서 열기 ↗</a
+              >
+            </article>
+            <article class="panel resource">
+              <h3 data-i18n="r2Title">Macquarie University 자료</h3>
+              <p data-i18n="r2Text">
+                Macquarie 재학 중 작성한 학업 및 프로젝트 자료 모음입니다.
+              </p>
+              <a
+                href="https://drive.google.com/drive/folders/1qAtASeDu7hdzz7dOFbh26DhtIa3Upy2A?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="openDrive"
+                >Google Drive에서 열기 ↗</a
+              >
+            </article>
+            <article class="panel resource">
+              <h3 data-i18n="r3Title">디지털 포렌식 문서 (영문)</h3>
+              <p data-i18n="r3Text">
+                디지털 포렌식 분석 및 실습 내용을 정리한 영어 문서입니다.
+              </p>
+              <a
+                href="https://docs.google.com/document/d/1tVRFj11mjfT3MReEVXyXLf2krjBYIjIgniVFeUfF-1U/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="openDocument"
+                >문서 열기 ↗</a
+              >
+            </article>
+            <article class="panel resource">
+              <h3 data-i18n="r4Title">디지털 포렌식 문서 (일문)</h3>
+              <p data-i18n="r4Text">
+                디지털 포렌식 분석 및 실습 내용을 정리한 일본어 문서입니다.
+              </p>
+              <a
+                href="https://docs.google.com/document/d/1WAVB0y7uDPH_yoahX-JdjVdXPPd9q-w8oWyw9x3zPe0/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="openDocument"
+                >문서 열기 ↗</a
+              >
+            </article>
+            <article class="panel resource">
+              <h3 data-i18n="r5Title">시스템 관리 문서 (영문)</h3>
+              <p data-i18n="r5Text">
+                시스템 관리와 관련된 학습·실습 내용을 정리한 영어 문서입니다.
+              </p>
+              <a
+                href="https://docs.google.com/document/d/1t2e--VmjcssI1UHUJZcz1RN1JA06fEp0v9GP2ywSznc/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="openDocument"
+                >문서 열기 ↗</a
+              >
+            </article>
+            <article class="panel resource">
+              <h3 data-i18n="r6Title">YouTube 채널</h3>
+              <p data-i18n="r6Text">
+                자기소개와 발표·구연 영상 등을 확인할 수 있습니다.
+              </p>
+              <a
+                href="https://youtube.com/@hobbyandportfolio7007?si=qtYqhV9nr1waUT9R"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="openYouTube"
+                >YouTube 채널 방문 ↗</a
+              >
+            </article>
+          </div>
+        </section>
+
+        <section id="credentials">
+          <div class="section-head">
+            <h2 data-i18n="credentialTitle">자격 및 학력</h2>
+            <p data-i18n="credentialSub">공개 가능한 주요 항목</p>
+          </div>
+          <div class="credentials">
+            <div class="panel credential">
+              RHCSA <small>Red Hat Certified System Administrator</small>
+            </div>
+            <div class="panel credential">
+              AWS Certified Cloud Practitioner <small>CLF-C02</small>
+            </div>
+            <div class="panel credential">
+              Microsoft Azure Fundamentals <small>AZ-900</small>
+            </div>
+            <div class="panel credential">
+              Microsoft Azure AI Fundamentals <small>AI-901</small>
+            </div>
+            <div class="panel credential" data-i18n="certNetwork">
+              네트워크관리사 2급
+            </div>
+            <div class="panel credential">
+              JLPT N2 <small data-i18n="japanese">일본어</small>
+            </div>
+            <div class="panel credential">OPIc IM3</div>
+            <div class="panel credential" data-i18n="degree1">
+              University of Newcastle · IT 학사
+            </div>
+            <div class="panel credential" data-i18n="degree2">
+              Macquarie University · 사이버보안 석사
+            </div>
+          </div>
+        </section>
+
+        <section id="scope">
+          <div class="section-head">
+            <h2 data-i18n="scopeTitle">공개 범위</h2>
+            <p data-i18n="scopeSub">포트폴리오 목적에 필요한 정보만 공개</p>
+          </div>
+          <div class="scope">
+            <article class="panel">
+              <h3 data-i18n="publicTitle">공개한 정보</h3>
+              <ul>
+                <li data-i18n="pub1">학력 및 공개 가능한 자격</li>
+                <li data-i18n="pub2">프로젝트·실습 요약과 작업물 링크</li>
+                <li data-i18n="pub3">
+                  기술 관심 분야와 경험을 바탕으로 한 강점
+                </li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3 data-i18n="privateTitle">공개하지 않은 정보</h3>
+              <ul>
+                <li data-i18n="priv1">전화번호 및 개인 이메일 주소</li>
+                <li data-i18n="priv2">집 주소와 생년월일</li>
+                <li data-i18n="priv3">계정 비밀번호, 토큰 및 개인 식별 정보</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <div class="wrap">
+          <span>© <span id="year">2026</span> Nam Yi Wook</span
+          ><span data-i18n="footer"
+            >공개용 포트폴리오이며 개인 연락처·주소·생년월일은 포함하지
+            않습니다.</span
+          >
+        </div>
+      </footer>
+    </div>
+    <script>
+      const translations = {
+        ko: {
+          displayName: "남이욱",
+          navStrengths: "강점",
+          navProjects: "프로젝트",
+          navResources: "자료실",
+          navCredentials: "자격·학력",
+          navScope: "공개 범위",
+          languageLabel: "표시 언어",
+          eyebrow: "IT 인프라 · 보안",
+          role: "시스템과 네트워크를 이해하고 문제의 원인을 추적하는 인프라·보안 엔지니어 지망생",
+          lead: "호주에서 IT 학사와 사이버보안 석사를 마쳤습니다. Linux, 네트워크, 시스템 관리 및 보안 분야의 지식을 실습과 프로젝트로 확장하고 있으며, 문제를 분석하고 검증한 과정을 기록하는 것을 중요하게 생각합니다.",
+          snapshotTitle: "프로필 요약",
+          education: "학력",
+          educationValue: "IT 학사 · 사이버보안 석사",
+          focus: "관심 분야",
+          focusValue: "인프라 · 네트워크 · 보안",
+          approach: "업무 접근",
+          approachValue: "분석 · 검증 · 문서화",
+          languages: "언어",
+          languagesValue: "한국어 · 일본어",
+          snapshotNote:
+            "영어 능력 등 별도 어학 수준을 강조하지 않고, 호주 대학 학력과 일본어 관련 자격만 기재했습니다.",
+          strengthTitle: "강점과 실제 경험",
+          strengthSub: "상황 · 행동 · 결과 및 근거",
+          situation: "상황",
+          action: "행동",
+          result: "결과",
+          s1Title: "문제 해결과 원인 분석",
+          s1S: "VLAN과 라우팅을 사용하는 가상 네트워크에서 장비 간 통신을 구성해야 했습니다.",
+          s1A: "VLAN, trunk, 라우팅 테이블과 OSPF 경로를 확인하고 ping 및 show 명령으로 구간별 상태를 점검했습니다.",
+          s1R: "통신이 되지 않는 구간을 좁히고 설정을 수정·검증하는 과정을 실습 기록으로 남겼습니다.",
+          s2Title: "지속적인 학습과 기술 문서화",
+          s2S: "사이버 사고 대응 및 디지털 포렌식 프로젝트에서 시스템 흔적과 디지털 증거를 분석해야 했습니다.",
+          s2A: "Autopsy, USB Historian, Registry Explorer 등 도구를 활용해 아티팩트를 확인하고 분석 과정을 정리했습니다.",
+          s2R: "분석 내용과 도구 사용 과정을 보고서 및 프로젝트 자료로 문서화했습니다.",
+          s3Title: "책임감과 협업",
+          s3S: "호주 학교 현장 지원 업무에서 정해진 작업을 정확히 수행하는 것이 중요했습니다.",
+          s3A: "담당 구역과 주변 환경을 함께 살피고, 필요한 사항을 확인하며 동료 및 교직원과 협력했습니다.",
+          s3R: "일상적인 업무를 책임감 있게 마무리하고, 이용 환경을 세심하게 살피는 태도를 갖추게 되었습니다.",
+          showEvidence: "근거 보기",
+          proof1:
+            "Cisco Packet Tracer VLAN, trunk, Router-on-a-Stick 및 OSPF 실습 기록.",
+          proof2:
+            "Cyber Incident Response Manager 과정 및 Project Ares Battle Room 9의 포렌식 문서와 실습 자료.",
+          proof3:
+            "호주 학교 현장 지원 및 근무 경험을 바탕으로 한 업무 사례입니다. 공개 자료에는 제3자의 개인정보를 포함하지 않습니다.",
+          projectTitle: "프로젝트와 실습",
+          projectSub: "학습 내용을 구체적인 작업으로 정리",
+          p1Title: "라우팅 및 VLAN 네트워크 실습",
+          p1Text:
+            "가상 네트워크에서 VLAN, trunk 및 라우팅을 구성하고 특정 네트워크 대역의 통신 문제를 점검했습니다.",
+          p1a: "VLAN 및 trunk 설정 검증",
+          p1b: "라우팅 테이블과 OSPF 경로 확인",
+          p1c: "ping 및 show 명령을 이용한 장애 범위 점검",
+          p2Title: "MySQL 데이터베이스 관리",
+          p2Text:
+            "팀 프로젝트에서 데이터베이스 관리자 역할을 맡아 데이터 구조와 기본 관리 작업을 수행했습니다.",
+          p2a: "ERD, 테이블 생성 및 CRUD",
+          p2b: "기본 사용자 권한 관리",
+          p2c: "백업·복구 및 팀 작업 기록",
+          resourcesTitle: "자료 및 작업물",
+          resourcesSub: "프로젝트 문서, 학업 자료 및 발표 영상",
+          r1Title: "S-CORE 과정 자료",
+          r1Text: "그룹 과제와 개인 과제를 포함한 교육 과정 작업물입니다.",
+          r2Title: "Macquarie University 자료",
+          r2Text: "Macquarie 재학 중 작성한 학업 및 프로젝트 자료 모음입니다.",
+          r3Title: "디지털 포렌식 문서 (영문)",
+          r3Text: "디지털 포렌식 분석 및 실습 내용을 정리한 영어 문서입니다.",
+          r4Title: "디지털 포렌식 문서 (일문)",
+          r4Text: "디지털 포렌식 분석 및 실습 내용을 정리한 일본어 문서입니다.",
+          r5Title: "시스템 관리 문서 (영문)",
+          r5Text:
+            "시스템 관리와 관련된 학습·실습 내용을 정리한 영어 문서입니다.",
+          r6Title: "YouTube 채널",
+          r6Text: "자기소개와 발표·구연 영상 등을 확인할 수 있습니다.",
+          openDrive: "Google Drive에서 열기 ↗",
+          openDocument: "문서 열기 ↗",
+          openYouTube: "YouTube 채널 방문 ↗",
+          credentialTitle: "자격 및 학력",
+          credentialSub: "공개 가능한 주요 항목",
+          certNetwork: "네트워크관리사 2급",
+          japanese: "일본어",
+          degree1: "University of Newcastle · IT 학사",
+          degree2: "Macquarie University · 사이버보안 석사",
+          scopeTitle: "공개 범위",
+          scopeSub: "포트폴리오 목적에 필요한 정보만 공개",
+          publicTitle: "공개한 정보",
+          pub1: "학력 및 공개 가능한 자격",
+          pub2: "프로젝트·실습 요약과 작업물 링크",
+          pub3: "기술 관심 분야와 경험을 바탕으로 한 강점",
+          privateTitle: "공개하지 않은 정보",
+          priv1: "전화번호 및 개인 이메일 주소",
+          priv2: "집 주소와 생년월일",
+          priv3: "계정 비밀번호, 토큰 및 개인 식별 정보",
+          footer:
+            "공개용 포트폴리오이며 개인 연락처·주소·생년월일은 포함하지 않습니다.",
+        },
+        ja: {
+          displayName: "ナム・イウック",
+          navStrengths: "強み",
+          navProjects: "プロジェクト",
+          navResources: "資料",
+          navCredentials: "資格・学歴",
+          navScope: "公開範囲",
+          languageLabel: "表示言語",
+          eyebrow: "ITインフラ · セキュリティ",
+          role: "システムとネットワークを理解し、問題の原因を追究するインフラ・セキュリティエンジニア志望",
+          lead: "オーストラリアの大学でIT学士号とサイバーセキュリティ修士号を取得しました。Linux、ネットワーク、システム管理、セキュリティの知識を実習とプロジェクトを通じて深めています。問題を分析・検証し、その過程を記録することを大切にしています。",
+          snapshotTitle: "プロフィール",
+          education: "学歴",
+          educationValue: "IT学士 · サイバーセキュリティ修士",
+          focus: "関心分野",
+          focusValue: "インフラ · ネットワーク · セキュリティ",
+          approach: "取り組み方",
+          approachValue: "分析 · 検証 · 文書化",
+          languages: "言語",
+          languagesValue: "韓国語 · 日本語",
+          snapshotNote:
+            "英語力などの語学レベルは別途アピールせず、オーストラリアの大学での学歴と日本語関連資格を記載しています。",
+          strengthTitle: "強みと実際の経験",
+          strengthSub: "状況・行動・結果と根拠",
+          situation: "状況",
+          action: "行動",
+          result: "結果",
+          s1Title: "問題解決と原因分析",
+          s1S: "VLANとルーティングを使用する仮想ネットワークで、機器間の通信を構成する必要がありました。",
+          s1A: "VLAN、trunk、ルーティングテーブル、OSPF経路を確認し、pingとshowコマンドで区間ごとの状態を調べました。",
+          s1R: "通信できない区間を絞り込み、設定を修正・検証する過程を演習記録にまとめました。",
+          s2Title: "継続的な学習と技術文書の作成",
+          s2S: "サイバーインシデント対応とデジタルフォレンジックのプロジェクトで、システムの痕跡とデジタル証拠を分析する必要がありました。",
+          s2A: "Autopsy、USB Historian、Registry Explorerなどを使用してアーティファクトを確認し、分析過程を整理しました。",
+          s2R: "分析内容とツールの使用手順をレポートやプロジェクト資料として文書化しました。",
+          s3Title: "責任感とチームワーク",
+          s3S: "オーストラリアの学校現場をサポートする業務では、担当作業を正確に行うことが重要でした。",
+          s3A: "担当エリアだけでなく周囲の環境にも気を配り、必要事項を確認しながら同僚や教職員と協力しました。",
+          s3R: "日々の業務を責任を持って完了し、利用環境を細かく確認する姿勢を身につけました。",
+          showEvidence: "根拠を見る",
+          proof1:
+            "Cisco Packet TracerによるVLAN、trunk、Router-on-a-Stick、OSPFの演習記録。",
+          proof2:
+            "Cyber Incident Response ManagerコースおよびProject Ares Battle Room 9のフォレンジック文書・演習資料。",
+          proof3:
+            "オーストラリアの学校現場でのサポート・勤務経験に基づく事例です。第三者の個人情報は公開資料に含めていません。",
+          projectTitle: "プロジェクト・演習",
+          projectSub: "学習内容を具体的な作業として整理",
+          p1Title: "ルーティングとVLANのネットワーク演習",
+          p1Text:
+            "仮想ネットワークでVLAN、trunk、ルーティングを構成し、特定ネットワークへの通信問題を調査しました。",
+          p1a: "VLANとtrunkの設定確認",
+          p1b: "ルーティングテーブルとOSPF経路の確認",
+          p1c: "pingとshowコマンドによる障害範囲の確認",
+          p2Title: "MySQLデータベース管理",
+          p2Text:
+            "チームプロジェクトでデータベース管理を担当し、データ構造と基本的な管理作業を行いました。",
+          p2a: "ER図、テーブル作成、CRUD",
+          p2b: "基本的なユーザー権限管理",
+          p2c: "バックアップ・復元とチーム作業記録",
+          resourcesTitle: "資料・制作物",
+          resourcesSub: "プロジェクト文書、学業資料、発表動画",
+          r1Title: "S-COREコース資料",
+          r1Text: "グループ課題と個人課題を含むコースの成果物です。",
+          r2Title: "Macquarie University資料",
+          r2Text: "Macquarie在学中に作成した学業・プロジェクト資料です。",
+          r3Title: "デジタルフォレンジック文書（英語）",
+          r3Text: "デジタルフォレンジックの分析と演習をまとめた英語文書です。",
+          r4Title: "デジタルフォレンジック文書（日本語）",
+          r4Text:
+            "デジタルフォレンジックの分析と演習をまとめた日本語文書です。",
+          r5Title: "システム管理文書（英語）",
+          r5Text: "システム管理に関する学習・演習内容をまとめた英語文書です。",
+          r6Title: "YouTubeチャンネル",
+          r6Text: "自己紹介や発表・スピーチ動画などを確認できます。",
+          openDrive: "Google Driveで開く ↗",
+          openDocument: "文書を開く ↗",
+          openYouTube: "YouTubeチャンネルを見る ↗",
+          credentialTitle: "資格・学歴",
+          credentialSub: "公開可能な主な項目",
+          certNetwork: "ネットワーク管理士 2級",
+          japanese: "日本語",
+          degree1: "University of Newcastle · IT学士",
+          degree2: "Macquarie University · サイバーセキュリティ修士",
+          scopeTitle: "公開範囲",
+          scopeSub: "ポートフォリオに必要な情報のみを公開",
+          publicTitle: "公開している情報",
+          pub1: "学歴および公開可能な資格",
+          pub2: "プロジェクト・演習の概要と成果物リンク",
+          pub3: "技術的な関心分野と経験に基づく強み",
+          privateTitle: "公開していない情報",
+          priv1: "電話番号と個人メールアドレス",
+          priv2: "自宅住所と生年月日",
+          priv3: "アカウントのパスワード、トークン、個人識別情報",
+          footer:
+            "公開用ポートフォリオです。個人の連絡先・住所・生年月日は掲載していません。",
+        },
+        en: {
+          displayName: "Nam Yi Wook",
+          navStrengths: "Strengths",
+          navProjects: "Projects",
+          navResources: "Resources",
+          navCredentials: "Credentials",
+          navScope: "Public scope",
+          languageLabel: "Display language",
+          eyebrow: "IT INFRASTRUCTURE · SECURITY",
+          role: "Aspiring infrastructure and security engineer focused on understanding systems, networks and root-cause analysis",
+          lead: "I completed a Bachelor of Information Technology and a Master of Cybersecurity at universities in Australia. I continue to develop practical knowledge in Linux, networking, system administration and security through labs and projects. I value documenting how I analyse, verify and resolve technical issues.",
+          snapshotTitle: "PROFILE SNAPSHOT",
+          education: "Education",
+          educationValue: "B.IT · M.Cybersecurity",
+          focus: "Focus areas",
+          focusValue: "Infrastructure · Networking · Security",
+          approach: "Work approach",
+          approachValue: "Analyse · Verify · Document",
+          languages: "Languages",
+          languagesValue: "Korean · Japanese",
+          snapshotNote:
+            "I do not list a separate English proficiency claim. This profile highlights my Australian university qualifications and Japanese-language credentials.",
+          strengthTitle: "Strengths in practice",
+          strengthSub: "Situation, action, result and supporting evidence",
+          situation: "Situation",
+          action: "Action",
+          result: "Result",
+          s1Title: "Troubleshooting and root-cause analysis",
+          s1S: "A simulated network using VLANs and routing needed to provide connectivity between devices.",
+          s1A: "I checked VLANs, trunks, routing tables and OSPF paths, using ping and show commands to inspect each segment.",
+          s1R: "I narrowed down connectivity issues, verified configuration changes and documented the troubleshooting process.",
+          s2Title: "Continuous learning and technical documentation",
+          s2S: "A cyber incident response and digital-forensics project required analysis of system traces and digital evidence.",
+          s2A: "I examined artefacts with tools including Autopsy, USB Historian and Registry Explorer, and organised the analysis process.",
+          s2R: "I documented findings and tool workflows in reports and project materials.",
+          s3Title: "Responsibility and teamwork",
+          s3S: "In a school-support role in Australia, it was important to complete assigned tasks carefully.",
+          s3A: "I paid attention to both my assigned area and the surrounding environment, checking requirements and cooperating with colleagues and school staff.",
+          s3R: "I completed routine duties responsibly and developed a careful approach to maintaining the environment for its users.",
+          showEvidence: "View evidence",
+          proof1:
+            "Cisco Packet Tracer lab records covering VLANs, trunking, Router-on-a-Stick and OSPF.",
+          proof2:
+            "Forensics documents and practical materials from the Cyber Incident Response Manager course and Project Ares Battle Room 9.",
+          proof3:
+            "An example based on school-support and work experience in Australia. Public materials do not include third-party personal information.",
+          projectTitle: "Projects & hands-on labs",
+          projectSub: "Practical work from study and training",
+          p1Title: "Routing and VLAN networking lab",
+          p1Text:
+            "Configured VLANs, trunks and routing in a virtual network, then investigated a connectivity issue affecting a specific subnet.",
+          p1a: "Validated VLAN and trunk configurations",
+          p1b: "Checked routing tables and OSPF paths",
+          p1c: "Used ping and show commands to narrow down the issue",
+          p2Title: "MySQL database administration",
+          p2Text:
+            "Took the database administrator role in a team project, covering data structures and basic administration tasks.",
+          p2a: "ERD, table creation and CRUD operations",
+          p2b: "Basic user-permission management",
+          p2c: "Backup, restore and team work logs",
+          resourcesTitle: "Resources & work samples",
+          resourcesSub:
+            "Project documents, academic materials and presentation videos",
+          r1Title: "S-CORE course materials",
+          r1Text:
+            "Course work including group assignments and individual assignments.",
+          r2Title: "Macquarie University materials",
+          r2Text:
+            "A collection of academic and project work completed during my studies at Macquarie.",
+          r3Title: "Digital forensics document (English)",
+          r3Text:
+            "An English document covering digital-forensics analysis and practical exercises.",
+          r4Title: "Digital forensics document (Japanese)",
+          r4Text:
+            "A Japanese document covering digital-forensics analysis and practical exercises.",
+          r5Title: "System administration document (English)",
+          r5Text:
+            "An English document covering system-administration study and practical work.",
+          r6Title: "YouTube channel",
+          r6Text:
+            "Includes self-introduction and presentation/speaking videos.",
+          openDrive: "Open in Google Drive ↗",
+          openDocument: "Open document ↗",
+          openYouTube: "Visit YouTube channel ↗",
+          credentialTitle: "Credentials & education",
+          credentialSub: "Selected publicly shareable items",
+          certNetwork: "Network Administrator Level 2 (Korea)",
+          japanese: "Japanese",
+          degree1: "University of Newcastle · B.IT",
+          degree2: "Macquarie University · M.Cybersecurity",
+          scopeTitle: "Public information scope",
+          scopeSub: "Only information relevant to this portfolio is included",
+          publicTitle: "Shared publicly",
+          pub1: "Education and credentials suitable for public display",
+          pub2: "Project and lab summaries with work-sample links",
+          pub3: "Technical interests and strengths based on experience",
+          privateTitle: "Not shared",
+          priv1: "Phone number and personal email address",
+          priv2: "Home address and date of birth",
+          priv3: "Account passwords, tokens and personal identifiers",
+          footer:
+            "This is a public portfolio. Personal contact details, home address and date of birth are not included.",
+        },
+      };
+      const languageSelect = document.getElementById("language");
+      function setLanguage(lang) {
+        const dictionary = translations[lang] || translations.ko;
+        document.documentElement.lang = lang;
+        document
+          .getElementById("page-nav")
+          .setAttribute(
+            "aria-label",
+            lang === "ja"
+              ? "ページ内ナビゲーション"
+              : lang === "en"
+                ? "Page navigation"
+                : "페이지 내 탐색",
+          );
+        languageSelect.setAttribute(
+          "aria-label",
+          lang === "ja"
+            ? "表示言語"
+            : lang === "en"
+              ? "Display language"
+              : "표시 언어",
+        );
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          const key = element.getAttribute("data-i18n");
+          if (Object.prototype.hasOwnProperty.call(dictionary, key))
+            element.textContent = dictionary[key];
+        });
+        languageSelect.value = lang;
+        try {
+          localStorage.setItem("portfolio-language", lang);
+        } catch (error) {}
+      }
+      languageSelect.addEventListener("change", (event) =>
+        setLanguage(event.target.value),
+      );
+      document.querySelectorAll(".evidence button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const detail = document.getElementById(
+            button.getAttribute("aria-controls"),
+          );
+          const opening = detail.hidden;
+          detail.hidden = !opening;
+          button.setAttribute("aria-expanded", String(opening));
+        });
+      });
+      document.getElementById("year").textContent = String(
+        new Date().getFullYear(),
+      );
+      let initialLanguage = "ko";
+      try {
+        const savedLanguage = localStorage.getItem("portfolio-language");
+        if (savedLanguage && translations[savedLanguage])
+          initialLanguage = savedLanguage;
+      } catch (error) {}
+      setLanguage(initialLanguage);
+    </script>
+  </body>
+</html>
