@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROOM DEDUCTION 3D — 5-Stage Logic Puzzle</title>
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-mid: #10182b;
+      --card-bg: rgba(19, 29, 49, 0.88);
+      --card-bg-2: rgba(30, 44, 72, 0.92);
+      --text: #f8fafc;
+      --muted: #9aa8c2;
+      --accent: #38bdf8;
+      --accent-2: #c084fc;
+      --gold: #fbbf24;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: rgba(148, 163, 184, 0.25);
+      --shadow-3d: 0 14px 28px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(56, 189, 248, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(ellipse at 88% 12%, rgba(192, 132, 252, 0.15), transparent 45%),
+        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Noto Sans JP", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(145deg, rgba(25, 39, 66, 0.95), rgba(14, 22, 38, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-3d);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(192, 132, 252, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 6px 14px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, select {
+      background: linear-gradient(180deg, rgba(42, 60, 94, 0.92), rgba(26, 39, 63, 0.95));
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(5, 9, 18, 0.65);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select, select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    select option:checked,
+    select option:hover {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    button:hover:not(:disabled), select:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(5, 9, 18, 0.65);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button.active {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #061222;
+      font-weight: 700;
+      border-color: #7dd3fc;
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #052e16;
+      font-weight: 700;
+      border-color: #4ade80;
+    }
+
+    button.hint-btn {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.26), rgba(180, 83, 9, 0.28));
+      border-color: var(--gold);
+      color: #fef08a;
+      font-weight: 600;
+    }
+
+    button.danger {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.25), rgba(153, 27, 27, 0.28));
+      border-color: var(--bad);
+      color: #fecaca;
+    }
+
+    /* Stage Progress Strip */
+    .stage-strip {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .stage-dots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      flex: 1;
+    }
+
+    .stage-pip {
+      height: 9px;
+      border-radius: 999px;
+      background: #080d18;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .stage-pip.done {
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      border-color: #86efac;
+    }
+
+    .stage-pip.current {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-color: #bae6fd;
+    }
+
+    /* Status Strip */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: linear-gradient(160deg, rgba(31, 46, 75, 0.9), rgba(15, 23, 41, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .stat-value.warn { color: var(--warn); }
+    .stat-value.bad { color: var(--bad); }
+    .stat-value.ok { color: var(--ok); }
+
+    /* Main Workspace */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.36fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(165deg, rgba(23, 35, 58, 0.94), rgba(13, 20, 35, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-3d), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 0.94rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 3D Perspective Rooms Board */
+    .rooms-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin: 10px 0 12px;
+      perspective: 900px;
+    }
+
+    .room-slot {
+      background: linear-gradient(180deg, #162238 0%, #0b1220 100%);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px 10px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 136px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      user-select: none;
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.18s ease, border-color 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    .room-slot:hover {
+      transform: rotateX(4deg) translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .room-slot.selected {
+      border-color: var(--accent);
+      transform: rotateX(2deg) translateY(-4px) scale(1.02);
+      box-shadow: 0 14px 24px rgba(2, 132, 199, 0.35), 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .room-slot.crime-room {
+      border-style: dashed;
+      border-color: var(--warn);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), #0b1220 100%);
+    }
+
+    .room-slot.crime-room.selected {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .room-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transform: translateZ(10px);
+    }
+
+    .room-num {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .crime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+      border: 1px solid var(--warn);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+
+    .room-art {
+      width: 44px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(14px);
+    }
+
+    .occupant-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 36px;
+      justify-content: center;
+      transform: translateZ(12px);
+    }
+
+    .occupant-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .occupant-empty {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.78rem;
+    }
+
+    /* Suspect Pool */
+    .suspects-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .suspect-btn {
+      padding: 8px 6px;
+      text-align: center;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: linear-gradient(180deg, rgba(38, 55, 86, 0.92), rgba(22, 33, 54, 0.95));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .suspect-btn.placed {
+      opacity: 0.45;
+    }
+
+    .suspect-btn.placed .suspect-label {
+      text-decoration: line-through;
+    }
+
+    .suspect-label {
+      font-size: 0.8rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(8, 13, 24, 0.88);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .feedback-box.ok { border-color: var(--ok); color: #86efac; }
+    .feedback-box.bad { border-color: var(--bad); color: #fca5a5; }
+    .feedback-box.warn { border-color: var(--warn); color: #fde68a; }
+
+    /* Clues */
+    .clue-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.86rem;
+      line-height: 1.42;
+    }
+
+    .clue-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: linear-gradient(145deg, rgba(16, 26, 46, 0.92), rgba(9, 15, 28, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .clue-num {
+      min-width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Info & Test Tools */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+    }
+
+    .rules-text, .controls-text {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.48;
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .record-summary {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Overlay for Pause / End */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: linear-gradient(160deg, rgba(27, 42, 70, 0.98), rgba(14, 21, 36, 0.99));
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .modal p {
+      margin: 6px 0;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    /* Motion Animations (Disabled when reduceMotion is true) */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.58; }
+    }
+
+    body:not(.reduce-motion) .anim-shake {
+      animation: shake 0.28s ease;
+    }
+
+    body:not(.reduce-motion) .anim-pop {
+      animation: pop 0.25s ease;
+    }
+
+    body:not(.reduce-motion) .crime-badge {
+      animation: pulseBeacon 1.6s infinite ease-in-out;
+    }
+
+    body.reduce-motion * {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .status-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .suspects-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- Top Header & Options -->
+    <header class="topbar">
+      <div class="title-group">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="6.5" stroke="#38bdf8" stroke-width="2.2" />
+            <path d="M16 16L21 21" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="11" cy="11" r="2" fill="#fde68a" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="uiTitle">ROOM DEDUCTION 3D</h1>
+          <p id="uiSubtitle">5 Stages · 4m per Stage · Max 5 Mistakes</p>
+        </div>
+      </div>
+      <div class="controls-bar">
+        <div role="group" aria-label="Language">
+          <button type="button" id="langKR" onclick="setLanguage('KR')">KR</button>
+          <button type="button" id="langEN" onclick="setLanguage('EN')">EN</button>
+          <button type="button" id="langJP" onclick="setLanguage('JP')">JP</button>
+        </div>
+        <button type="button" id="btnMute" onclick="toggleMute()">Sound: ON</button>
+        <button type="button" id="btnMotion" onclick="toggleReduceMotion()">Motion: ON</button>
+        <button type="button" id="btnPause" onclick="togglePause()">Pause (P)</button>
+        <button type="button" id="btnRestart" onclick="startNewGame()">Restart (R)</button>
+      </div>
+    </header>
+
+    <!-- Stage Progress Bar -->
+    <div class="stage-strip" aria-label="Stage Progress">
+      <span id="uiStageProgressLabel" style="font-size:0.78rem; color:var(--muted); font-weight:700;">STAGE</span>
+      <div class="stage-dots" id="stageDots"></div>
+    </div>
+
+    <!-- Live Game Status -->
+    <section class="status-grid" aria-label="Game Status">
+      <div class="stat-card">
+        <span class="stat-label" id="lblStage">STAGE</span>
+        <span class="stat-value" id="valStage">1 / 5</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="lblTime">STAGE TIME LEFT</span>
+        <span class="stat-value" id="valTime">04:00</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="lblMistakes">MISTAKES</span>
+        <span class="stat-value" id="valMistakes">0 / 5</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="lblCrimeRoom">CRIME SCENE</span>
+        <span class="stat-value warn" id="valCrimeRoom">Room #1</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="lblState">STATUS</span>
+        <span class="stat-value ok" id="valState">PLAYING</span>
+      </div>
+    </section>
+
+    <!-- Core Game Area -->
+    <main class="main-grid">
+      <!-- Left: 3D Room Slots & Suspect Selection -->
+      <section class="card" id="boardCard">
+        <h2>
+          <span id="uiBoardTitle">1. ASSIGN PEOPLE TO ROOMS (1 ~ 5)</span>
+          <span style="font-size:0.78rem; color:var(--muted);" id="uiSelectedHint">Selected: Room 1</span>
+        </h2>
+
+        <div class="rooms-row" id="roomsContainer"></div>
+
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;" id="uiSuspectPoolLabel">
+          Suspects (Click or press 1-5 to place into selected room):
+        </div>
+        <div class="suspects-row" id="suspectsContainer"></div>
+
+        <div class="action-row">
+          <button type="button" class="primary" id="btnSubmit" onclick="submitArrangement()">Submit Deductions (Enter)</button>
+          <button type="button" class="hint-btn" id="btnHint" onclick="requestHint()">Hint (H)</button>
+          <button type="button" id="btnClearSlot" onclick="clearSelectedRoom()">Clear Room (Backspace)</button>
+          <button type="button" id="btnClearAll" onclick="clearAllRooms()">Reset Stage Board</button>
+        </div>
+
+        <div class="feedback-box" id="feedbackBox" role="status" aria-live="polite">
+          Place all 5 people according to the clues, then submit!
+        </div>
+      </section>
+
+      <!-- Right: Dynamic Clues -->
+      <section class="card">
+        <h2>
+          <span id="uiCluesTitle">2. CASE CLUES</span>
+          <span style="font-size:0.76rem; color:var(--muted);" id="uiDynamicTag">Randomized Case</span>
+        </h2>
+        <ol class="clue-list" id="clueList"></ol>
+      </section>
+    </main>
+
+    <!-- Bottom: Rules/Controls & Difficulty/Storage Tools -->
+    <section class="bottom-grid">
+      <div class="card">
+        <h2 id="uiRulesHeader">3. RULES & CONTROLS</h2>
+        <p class="rules-text" id="uiRulesBody"></p>
+        <p class="controls-text" id="uiControlsBody" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="card">
+        <h2 id="uiLabHeader">4. DIFFICULTY & STORAGE TOOLS</h2>
+        <div class="tools-row">
+          <label for="timeLimitSelect" style="font-size:0.8rem; color:var(--muted);" id="lblTimeSetting">
+            Stage Time Limit (Single Variable):
+          </label>
+          <select id="timeLimitSelect" onchange="changeTimeLimit(this.value)">
+            <option value="240" id="optTime240">쉬움 - 판당 4분 (240초)</option>
+            <option value="180" id="optTime180">보통 - 판당 3분 (180초)</option>
+            <option value="120" id="optTime120">어려움 - 판당 2분 (120초)</option>
+          </select>
+          <button type="button" onclick="corruptStorageForTest()" id="btnCorruptTest">Test Corrupt Save</button>
+          <button type="button" class="danger" onclick="resetSavedRecords()" id="btnResetStorage">Reset Save Data</button>
+        </div>
+        <div class="record-summary" id="recordSummary"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pause / End Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3 id="modalTitle">PAUSED</h3>
+      <p id="modalMainMsg"></p>
+      <p id="modalSubMsg" style="color:var(--muted); font-size:0.84rem;"></p>
+      <div style="margin-top:14px; display:flex; gap:8px; justify-content:center;">
+        <button type="button" class="primary" id="modalPrimaryBtn" onclick="handleModalPrimary()">Resume</button>
+        <button type="button" id="modalSecondaryBtn" onclick="handleModalSecondary()">Give Up</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       0. 3D-STYLED VECTOR GRAPHIC HELPERS
+    ========================================================= */
+    const AVATAR_COLORS = ["#38bdf8", "#f472b6", "#34d399", "#fbbf24", "#c084fc", "#fb7185", "#2dd4bf", "#60a5fa"];
+
+    function renderAvatarSvg(personIdx, size = 24) {
+      const col = AVATAR_COLORS[personIdx % AVATAR_COLORS.length];
+      const styleVariant = personIdx % 4;
+      let accessory = "";
+      if (styleVariant === 0) {
+        accessory = `<rect x="7" y="4" width="10" height="3" rx="1.5" fill="#f8fafc" />`;
+      } else if (styleVariant === 1) {
+        accessory = `<circle cx="9.5" cy="10.5" r="1.4" stroke="#0b1120" stroke-width="1.2" fill="none" /><circle cx="14.5" cy="10.5" r="1.4" stroke="#0b1120" stroke-width="1.2" fill="none" />`;
+      } else if (styleVariant === 2) {
+        accessory = `<path d="M7 6.5L12 3.5L17 6.5Z" fill="#fde68a" />`;
+      } else {
+        accessory = `<path d="M8 15.5Q12 18 16 15.5" stroke="#f8fafc" stroke-width="1.4" fill="none" stroke-linecap="round" />`;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+          <circle cx="12" cy="10.5" r="5.5" fill="${col}" />
+          ${accessory}
+          <path d="M5.5 20.5C6.4 17.5 8.9 16.2 12 16.2C15.1 16.2 17.6 17.5 18.5 20.5" fill="${col}" opacity="0.88" />
+        </svg>
+      `;
+    }
+
+    function render3DRoomArtSvg(isCrime, isOccupied) {
+      if (isCrime) {
+        return `
+          <svg width="42" height="28" viewBox="0 0 42 28" fill="none" aria-hidden="true">
+            <polygon points="8,4 28,2 28,24 8,26" fill="rgba(245,158,11,0.24)" stroke="#fbbf24" stroke-width="1.6" />
+            <polygon points="28,2 34,5 34,22 28,24" fill="rgba(180,83,9,0.28)" stroke="#f59e0b" stroke-width="1.3" />
+            <path d="M18 8V15" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="18" cy="19" r="1.4" fill="#fef08a" />
+          </svg>
+        `;
+      }
+      const strokeCol = isOccupied ? "#38bdf8" : "#64748b";
+      const frontFill = isOccupied ? "rgba(56,189,248,0.2)" : "rgba(100,116,139,0.14)";
+      const sideFill = isOccupied ? "rgba(2,132,199,0.28)" : "rgba(71,85,105,0.18)";
+      return `
+        <svg width="42" height="28" viewBox="0 0 42 28" fill="none" aria-hidden="true">
+          <polygon points="8,4 28,2 28,24 8,26" fill="${frontFill}" stroke="${strokeCol}" stroke-width="1.5" />
+          <polygon points="28,2 34,5 34,22 28,24" fill="${sideFill}" stroke="${strokeCol}" stroke-width="1.2" />
+          <circle cx="24.5" cy="14" r="1.4" fill="${strokeCol}" />
+        </svg>
+      `;
+    }
+
+    /* =========================================================
+       1. I18N DICTIONARY (KR / EN / JP)
+    ========================================================= */
+    const I18N = {
+      KR: {
+        title: "방 배치 추리 3D 미스터리",
+        subtitle: "총 5스테이지 · 스테이지당 제한시간 4분 · 허용 실수 5회",
+        stage: "스테이지",
+        timeLeft: "판 남은 시간",
+        mistakes: "실수 횟수",
+        crimeScene: "사건 발생 방",
+        status: "현재 상태",
+        playing: "진행 중",
+        paused: "일시정지",
+        won: "클리어!",
+        lost: "게임 오버",
+        boardTitle: "1. 인물 배치하기 (1번 방 ~ 5번 방)",
+        selectedHint: (r) => `선택된 방: ${r}번 방`,
+        roomLabel: (r) => `${r}번 방`,
+        crimeBadge: "사건 현장",
+        emptySlot: "(비어 있음)",
+        suspectPoolLabel: "용의자 목록 (클릭 또는 숫자 1~5키로 선택된 방에 배치):",
+        submitBtn: "추리 제출 (Enter)",
+        hintBtn: "힌트 보기 (H)",
+        clearSlotBtn: "선택 방 비우기 (Backspace)",
+        clearAllBtn: "현재 판 비우기",
+        cluesTitle: "2. 사건 단서 (매 판 무작위 생성)",
+        dynamicTag: "랜덤 시드 퍼즐",
+        rulesHeader: "3. 게임 규칙 및 도움말",
+        rulesBody: "규칙: 단서를 읽고 5명의 인물을 1번~5번 방에 중복 없이 배치하세요. [사건 현장] 방에 배치된 인물이 이번 스테이지의 범인입니다. 각 스테이지마다 4분이 주어지며, 다음 스테이지로 넘어가면 타이머가 4분으로 리셋됩니다. 실수 5회 누적 또는 시간 초과 시 실패합니다.",
+        controlsBody: "조작법: 방 이동 [W A S D / ↑ ↓ ← →] · 용의자 배치 [1~5 또는 클릭] · 힌트 [H] · 방 비우기 [Backspace / X] · 추리 제출 [Enter / Space] · 일시정지 [P] · 재시작 [R]",
+        labHeader: "4. 난이도 변수(판당 제한시간) 및 저장 데이터 관리",
+        timeSetting: "판당 제한 시간(단일 난이도 변수):",
+        optTime240: "쉬움 - 판당 4분 (240초)",
+        optTime180: "보통 - 판당 3분 (180초)",
+        optTime120: "어려움 - 판당 2분 (120초)",
+        corruptBtn: "손상 저장값 복구 테스트",
+        resetStorageBtn: "저장 기록 초기화",
+        soundOn: "효과음: 켜짐",
+        soundOff: "효과음: 꺼짐 (음소거)",
+        motionOn: "3D/움직임 효과: 켜짐",
+        motionOff: "3D/움직임 효과: 줄이기",
+        pauseBtn: "일시정지 (P)",
+        resumeBtn: "계속하기 (P)",
+        restartBtn: "새 게임 (R)",
+        giveUpBtn: "포기",
+        giveUpMsg: "안타까워요",
+        promptPlaceAll: "단서에 맞게 5명을 모두 배치한 뒤 [추리 제출]을 누르세요. (힌트: H키 또는 버튼)",
+        hintText: (person, room) => `힌트: [${person}]은(는) [${room}번 방]에 배치되어야 합니다.`,
+        hintAllCorrect: "힌트: 현재 배치된 인물들의 위치가 모두 정답과 일치합니다! [추리 제출]을 눌러보세요.",
+        errIncomplete: "아직 비어 있는 방이 있습니다! 5개 방을 모두 채워주세요.",
+        errWrong: (m, max) => `추리가 틀렸습니다! 단서를 다시 확인하세요. (실수 ${m}/${max})`,
+        stageClearMsg: (s, culprit) => `스테이지 ${s} 해결! 범인은 [${culprit}]였습니다. 다음 스테이지로 이동하며 시간이 4분으로 리셋됩니다.`,
+        winHeadline: "천재이시네요",
+        winDetail: (sec, m) => `5스테이지 모두 해결 완료! 마지막 판 남은 시간 ${sec}초, 실수 ${m}회.`,
+        loseHeadline: "다음에 더 잘 할 거에요",
+        loseTimeDetail: "이번 판의 제한 시간이 모두 종료되었습니다.",
+        loseMistakeDetail: "허용 실수 5회를 모두 사용했습니다.",
+        pausedTitle: "일시정지됨",
+        pausedDetail: "일시정지 중에는 타이머가 멈추며 입력이 잠깁니다.",
+        corruptTested: "손상된 저장 데이터를 주입한 뒤 기본값으로 안전하게 복구했습니다.",
+        storageResetDone: "저장된 누적 기록을 초기화했습니다.",
+        recordSummary: (rec) => `누적 플레이: ${rec.plays}회 | 클리어: ${rec.wins}회 | 최고 스테이지: ${rec.bestStage}/5 | 최고 판 잔여시간: ${rec.bestRemainingSec}초`,
+        people: ["존", "제인", "알렉스", "마야", "루카스", "에밀리", "노아", "소피아"],
+        clues: {
+          exact: (p, r) => `${p}은(는) ${r}번 방에 살고 있습니다.`,
+          notExact: (p, r) => `${p}은(는) ${r}번 방에 살지 않습니다.`,
+          endRoom: (p) => `${p}은(는) 양쪽 끝방(1번 방 또는 5번 방) 중 한 곳에 살고 있습니다.`,
+          notEndRoom: (p) => `${p}은(는) 끝방(1번, 5번)이 아닌 가운데 구역 방에 살고 있습니다.`,
+          adjacent: (p1, p2) => `${p1}은(는) ${p2}와(과) 친해서 바로 옆방에 살고 있습니다.`,
+          notAdjacent: (p1, p2) => `${p1}은(는) 시끄러운 ${p2}와(과) 바로 옆방에 살지 않습니다.`,
+          leftOf: (p1, p2) => `${p1}은(는) ${p2}보다 왼쪽(더 작은 번호) 방에 살고 있습니다.`,
+          immediateLeft: (p1, p2) => `${p1}은(는) ${p2}의 바로 왼쪽 방에 살고 있습니다.`
+        }
+      },
+      EN: {
+        title: "ROOM DEDUCTION 3D MYSTERY",
+        subtitle: "5 Stages · 4m per Stage · Max 5 Mistakes",
+        stage: "STAGE",
+        timeLeft: "STAGE TIME LEFT",
+        mistakes: "MISTAKES",
+        crimeScene: "CRIME SCENE",
+        status: "STATUS",
+        playing: "PLAYING",
+        paused: "PAUSED",
+        won: "CLEARED!",
+        lost: "GAME OVER",
+        boardTitle: "1. ASSIGN PEOPLE TO ROOMS (Room 1 ~ Room 5)",
+        selectedHint: (r) => `Selected: Room ${r}`,
+        roomLabel: (r) => `Room ${r}`,
+        crimeBadge: "CRIME SCENE",
+        emptySlot: "(Empty)",
+        suspectPoolLabel: "Suspects (Click or press 1-5 to place into selected room):",
+        submitBtn: "Submit Deductions (Enter)",
+        hintBtn: "Get Hint (H)",
+        clearSlotBtn: "Clear Room (Backspace)",
+        clearAllBtn: "Reset Stage Board",
+        cluesTitle: "2. CASE CLUES (Generated per Round)",
+        dynamicTag: "Randomized Puzzle",
+        rulesHeader: "3. RULES & CONTROLS",
+        rulesBody: "Rules: Place all 5 suspects into Rooms 1 to 5 using the clues. Whoever is in the [CRIME SCENE] room is the culprit for that stage. Each stage gives 4 minutes and resets to 4 minutes upon advancing to the next stage. Five mistakes or running out of time ends the game.",
+        controlsBody: "Controls: Move Room [W A S D / ↑ ↓ ← →] · Place Suspect [1-5 or Click] · Hint [H] · Clear Room [Backspace / X] · Submit [Enter / Space] · Pause [P] · Restart [R]",
+        labHeader: "4. DIFFICULTY VARIABLE (STAGE TIME) & SAVE DATA",
+        timeSetting: "Stage Time Limit (Single Variable):",
+        optTime240: "Easy - 4m / Stage (240s)",
+        optTime180: "Normal - 3m / Stage (180s)",
+        optTime120: "Hard - 2m / Stage (120s)",
+        corruptBtn: "Test Corrupt Save",
+        resetStorageBtn: "Reset Save Data",
+        soundOn: "Sound: ON",
+        soundOff: "Sound: OFF (Muted)",
+        motionOn: "3D/Motion: ON",
+        motionOff: "3D/Motion: REDUCED",
+        pauseBtn: "Pause (P)",
+        resumeBtn: "Resume (P)",
+        restartBtn: "New Game (R)",
+        giveUpBtn: "Give Up",
+        giveUpMsg: "Too bad",
+        promptPlaceAll: "Assign all 5 people based on the clues, then press Submit. (Hint: H key or button)",
+        hintText: (person, room) => `Hint: [${person}] belongs in [Room ${room}].`,
+        hintAllCorrect: "Hint: All currently placed suspects match the solution! Press Submit.",
+        errIncomplete: "Some rooms are still empty! Please fill all 5 rooms.",
+        errWrong: (m, max) => `Incorrect deduction! Re-check the clues. (Mistakes ${m}/${max})`,
+        stageClearMsg: (s, culprit) => `Stage ${s} solved! Culprit was [${culprit}]. Advancing with timer reset to 4:00.`,
+        winHeadline: "you're genius",
+        winDetail: (sec, m) => `All 5 stages cleared! Final stage time left: ${sec}s, Mistakes: ${m}.`,
+        loseHeadline: "you can do it better next time",
+        loseTimeDetail: "Time ran out for this stage.",
+        loseMistakeDetail: "You reached the maximum of 5 mistakes.",
+        pausedTitle: "GAME PAUSED",
+        pausedDetail: "Timer and board inputs are frozen while paused.",
+        corruptTested: "Corrupted save data was injected and safely recovered to defaults.",
+        storageResetDone: "Saved records have been reset to default values.",
+        recordSummary: (rec) => `Total Plays: ${rec.plays} | Clears: ${rec.wins} | Best Stage: ${rec.bestStage}/5 | Best Stage Time Left: ${rec.bestRemainingSec}s`,
+        people: ["John", "Jane", "Alex", "Maya", "Lucas", "Emily", "Noah", "Sophia"],
+        clues: {
+          exact: (p, r) => `${p} lives in Room ${r}.`,
+          notExact: (p, r) => `${p} does NOT live in Room ${r}.`,
+          endRoom: (p) => `${p} lives in one of the end rooms (Room 1 or Room 5).`,
+          notEndRoom: (p) => `${p} does NOT live in an end room (not Room 1 or 5).`,
+          adjacent: (p1, p2) => `${p1} is close to ${p2} and lives right next door.`,
+          notAdjacent: (p1, p2) => `${p1} avoids noisy ${p2} and does NOT live next door.`,
+          leftOf: (p1, p2) => `${p1} lives to the left (lower room number) of ${p2}.`,
+          immediateLeft: (p1, p2) => `${p1} lives immediately to the left of ${p2}.`
+        }
+      },
+      JP: {
+        title: "部屋配置推理3Dミステリー",
+        subtitle: "全5ステージ · 1ステージ4分 · ミス許容5回",
+        stage: "ステージ",
+        timeLeft: "残り時間",
+        mistakes: "ミス回数",
+        crimeScene: "事件現場の部屋",
+        status: "現在の状態",
+        playing: "プレイ中",
+        paused: "一時停止",
+        won: "クリア！",
+        lost: "ゲームオーバー",
+        boardTitle: "1. 人物を配置する (1号室 ~ 5号室)",
+        selectedHint: (r) => `選択中の部屋: ${r}号室`,
+        roomLabel: (r) => `${r}号室`,
+        crimeBadge: "事件現場",
+        emptySlot: "(空き)",
+        suspectPoolLabel: "容疑者リスト (クリックまたは数字1~5キーで選択中の部屋に配置):",
+        submitBtn: "推理を提出 (Enter)",
+        hintBtn: "ヒントを見る (H)",
+        clearSlotBtn: "部屋を空にする (Backspace)",
+        clearAllBtn: "現在の盤面をリセット",
+        cluesTitle: "2. 事件の手がかり (毎回ランダム生成)",
+        dynamicTag: "ランダム生成パズル",
+        rulesHeader: "3. ルールと操作ヘルプ",
+        rulesBody: "ルール: 手がかりをもとに5人を1号室〜5号室に重複なく配置してください。[事件現場]の部屋に入った人物が今回の犯人です。各ステージ4分ずつ与えられ、次のステージへ進むとタイマーが4分にリセットされます。ミス5回または時間切れで失敗となります。",
+        controlsBody: "操作方法: 部屋移動 [W A S D / ↑ ↓ ← →] · 人物配置 [1~5 またはクリック] · ヒント [H] · 部屋クリア [Backspace / X] · 提出 [Enter / Space] · 一時停止 [P] · 再スタート [R]",
+        labHeader: "4. 難易度変数(ステージ時間)と保存データ管理",
+        timeSetting: "ステージ制限時間(単一難易度変数):",
+        optTime240: "イージー - 1ステージ4分 (240秒)",
+        optTime180: "ノーマル - 1ステージ3分 (180秒)",
+        optTime120: "ハード - 1ステージ2分 (120秒)",
+        corruptBtn: "破損データ復旧テスト",
+        resetStorageBtn: "保存記録を初期化",
+        soundOn: "効果音: オン",
+        soundOff: "効果音: オフ (ミュート)",
+        motionOn: "3D/動き効果: オン",
+        motionOff: "3D/動き効果: 軽減",
+        pauseBtn: "一時停止 (P)",
+        resumeBtn: "再開 (P)",
+        restartBtn: "新規ゲーム (R)",
+        giveUpBtn: "あきらめる",
+        giveUpMsg: "残念ですね",
+        promptPlaceAll: "手がかり通りに5人全員を配置してから「推理を提出」を押してください。(ヒント: Hキーまたはボタン)",
+        hintText: (person, room) => `ヒント: 【${person}】は【${room}号室】に配置してください。`,
+        hintAllCorrect: "ヒント: 現在配置されている人物の位置はすべて正解と一致しています！「推理を提出」を押してください。",
+        errIncomplete: "まだ空いている部屋があります！5つの部屋すべてに配置してください。",
+        errWrong: (m, max) => `推理が外れました！手がかりをもう一度確認してください。(ミス ${m}/${max})`,
+        stageClearMsg: (s, culprit) => `ステージ${s}解決！犯人は【${culprit}】でした。次のステージへ進み、残り時間が4分にリセットされます。`,
+        winHeadline: "天才ですね",
+        winDetail: (sec, m) => `全5ステージクリア！最終ステージ残り時間 ${sec}秒、ミス ${m}回。`,
+        loseHeadline: "次に、もっと良い結果を得られるかも",
+        loseTimeDetail: "このステージの制限時間が終了しました。",
+        loseMistakeDetail: "許容ミス回数（5回）に達しました。",
+        pausedTitle: "一時停止中",
+        pausedDetail: "一時停止中はタイマーが止まり、操作もロックされます。",
+        corruptTested: "破損した保存データを注入した後、初期値へ安全に復旧しました。",
+        storageResetDone: "保存されていた累計記録を初期化しました。",
+        recordSummary: (rec) => `累計プレイ: ${rec.plays}回 | クリア: ${rec.wins}回 | 最高ステージ: ${rec.bestStage}/5 | 最高残り時間: ${rec.bestRemainingSec}秒`,
+        people: ["ジョン", "ジェーン", "アレックス", "マヤ", "ルーカス", "エミリー", "ノア", "ソフィア"],
+        clues: {
+          exact: (p, r) => `${p}は${r}号室に住んでいます。`,
+          notExact: (p, r) => `${p}は${r}号室には住んでいません。`,
+          endRoom: (p) => `${p}は両端の部屋（1号室または5号室）のどちらかに住んでいます。`,
+          notEndRoom: (p) => `${p}は端の部屋（1号室・5号室）以外の部屋に住んでいます。`,
+          adjacent: (p1, p2) => `${p1}は${p2}と仲が良く、すぐ隣の部屋に住んでいます。`,
+          notAdjacent: (p1, p2) => `${p1}は騒がしい${p2}の隣の部屋には住んでいません。`,
+          leftOf: (p1, p2) => `${p1}は${p2}よりも左側（小さい番号）の部屋に住んでいます。`,
+          immediateLeft: (p1, p2) => `${p1}は${p2}のすぐ左隣の部屋に住んでいます。`
+        }
+      }
+    };
+
+    /* =========================================================
+       2. STORAGE & CORRUPTION RECOVERY (Card 4)
+    ========================================================= */
+    const STORAGE_KEY_RECORDS = "room_deduction_3d_records_v1";
+    const STORAGE_KEY_SETTINGS = "room_deduction_3d_settings_v1";
+
+    const DEFAULT_RECORDS = {
+      plays: 0,
+      wins: 0,
+      bestStage: 0,
+      bestRemainingSec: 0
+    };
+
+    const DEFAULT_SETTINGS = {
+      lang: "KR",
+      muted: false,
+      reduceMotion: false,
+      timeLimitSec: 240
+    };
+
+    function safeLoadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (!raw) return { ...DEFAULT_RECORDS };
+        const parsed = JSON.parse(raw);
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+          throw new Error("Invalid record structure");
+        }
+        const plays = Number.isInteger(parsed.plays) && parsed.plays >= 0 ? parsed.plays : 0;
+        const wins = Number.isInteger(parsed.wins) && parsed.wins >= 0 && parsed.wins <= plays ? parsed.wins : 0;
+        const bestStage = Number.isInteger(parsed.bestStage) && parsed.bestStage >= 0 && parsed.bestStage <= 5 ? parsed.bestStage : 0;
+        const bestRemainingSec = Number.isFinite(parsed.bestRemainingSec) && parsed.bestRemainingSec >= 0 && parsed.bestRemainingSec <= 600
+          ? Math.floor(parsed.bestRemainingSec)
+          : 0;
+        return { plays, wins, bestStage, bestRemainingSec };
+      } catch (e) {
+        saveRecords({ ...DEFAULT_RECORDS });
+        return { ...DEFAULT_RECORDS };
+      }
+    }
+
+    function saveRecords(rec) {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(rec));
+      } catch (e) {}
+    }
+
+    function safeLoadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        const parsed = JSON.parse(raw);
+        if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid settings");
+        const lang = ["KR", "EN", "JP"].includes(parsed.lang) ? parsed.lang : "KR";
+        const muted = typeof parsed.muted === "boolean" ? parsed.muted : false;
+        const reduceMotion = typeof parsed.reduceMotion === "boolean" ? parsed.reduceMotion : false;
+        const allowedTimes = [120, 180, 240];
+        const timeLimitSec = allowedTimes.includes(parsed.timeLimitSec) ? parsed.timeLimitSec : 240;
+        return { lang, muted, reduceMotion, timeLimitSec };
+      } catch (e) {
+        saveSettings({ ...DEFAULT_SETTINGS });
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings(set) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(set));
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       3. AUDIO & VISUAL EFFECTS (Card 5)
+    ========================================================= */
+    let audioCtx = null;
+
+    function playEventSound(type) {
+      if (settings.muted) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "stage_clear") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "win") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.52);
+        } else if (type === "mistake" || type === "lose") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function triggerVisualEffect(type) {
+      if (settings.reduceMotion) return;
+      const card = document.getElementById("boardCard");
+      card.classList.remove("anim-shake", "anim-pop");
+      void card.offsetWidth;
+      if (type === "mistake" || type === "lose") {
+        card.classList.add("anim-shake");
+      } else if (type === "stage_clear" || type === "win") {
+        card.classList.add("anim-pop");
+      }
+    }
+
+    /* =========================================================
+       4. DYNAMIC PUZZLE GENERATOR (Anti-Walkthrough)
+    ========================================================= */
+    const ALL_PERMUTATIONS_5 = (() => {
+      const res = [];
+      const arr = [0, 1, 2, 3, 4];
+      function permute(a, m = []) {
+        if (a.length === 0) {
+          res.push(m);
+        } else {
+          for (let i = 0; i < a.length; i++) {
+            const curr = a.slice();
+            const next = curr.splice(i, 1);
+            permute(curr, m.concat(next));
+          }
+        }
+      }
+      permute(arr);
+      return res;
+    })();
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateUniqueStagePuzzle(stageNum) {
+      const pickedIndices = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 5);
+      const solution = shuffleArray([0, 1, 2, 3, 4]);
+      const crimeRoom = Math.floor(Math.random() * 5);
+
+      const candidates = [];
+
+      for (let room = 0; room < 5; room++) {
+        const p = solution[room];
+        candidates.push({ type: "exact", p, r: room, check: (perm) => perm[room] === p });
+        if (room === 0 || room === 4) {
+          candidates.push({ type: "endRoom", p, check: (perm) => perm[0] === p || perm[4] === p });
+        } else {
+          candidates.push({ type: "notEndRoom", p, check: (perm) => perm[0] !== p && perm[4] !== p });
+        }
+        const wrongRoom = (room + 1 + Math.floor(Math.random() * 4)) % 5;
+        candidates.push({ type: "notExact", p, r: wrongRoom, check: (perm) => perm[wrongRoom] !== p });
+      }
+
+      for (let r1 = 0; r1 < 5; r1++) {
+        for (let r2 = 0; r2 < 5; r2++) {
+          if (r1 === r2) continue;
+          const p1 = solution[r1];
+          const p2 = solution[r2];
+          if (Math.abs(r1 - r2) === 1) {
+            candidates.push({ type: "adjacent", p1, p2, check: (perm) => Math.abs(perm.indexOf(p1) - perm.indexOf(p2)) === 1 });
+          } else {
+            candidates.push({ type: "notAdjacent", p1, p2, check: (perm) => Math.abs(perm.indexOf(p1) - perm.indexOf(p2)) > 1 });
+          }
+          if (r1 + 1 === r2) {
+            candidates.push({ type: "immediateLeft", p1, p2, check: (perm) => perm.indexOf(p1) + 1 === perm.indexOf(p2) });
+          } else if (r1 < r2) {
+            candidates.push({ type: "leftOf", p1, p2, check: (perm) => perm.indexOf(p1) < perm.indexOf(p2) });
+          }
+        }
+      }
+
+      const prioritized = shuffleArray(candidates).sort((a, b) => {
+        const aExact = a.type === "exact" ? 1 : 0;
+        const bExact = b.type === "exact" ? 1 : 0;
+        return stageNum >= 3 ? aExact - bExact : 0;
+      });
+
+      const chosenClues = [];
+      let validPerms = ALL_PERMUTATIONS_5.slice();
+
+      for (const clue of prioritized) {
+        if (validPerms.length === 1) break;
+        const nextPerms = validPerms.filter(clue.check);
+        if (nextPerms.length < validPerms.length) {
+          chosenClues.push(clue);
+          validPerms = nextPerms;
+        }
+      }
+
+      for (let i = chosenClues.length - 1; i >= 0; i--) {
+        const testSet = chosenClues.filter((_, idx) => idx !== i);
+        const matches = ALL_PERMUTATIONS_5.filter((perm) => testSet.every((c) => c.check(perm)));
+        if (matches.length === 1) {
+          chosenClues.splice(i, 1);
+        }
+      }
+
+      return { pickedIndices, solution, crimeRoom, clues: chosenClues };
+    }
+
+    /* =========================================================
+       5. GAME STATE & LOOP (4m per Stage, Reset per Stage)
+    ========================================================= */
+    const MAX_STAGES = 5;
+    const MAX_MISTAKES = 5;
+
+    let settings = safeLoadSettings();
+    let records = safeLoadRecords();
+
+    let gameState = {
+      status: "PLAYING",
+      stage: 1,
+      mistakes: 0,
+      remainingMs: settings.timeLimitSec * 1000,
+      selectedRoom: 0,
+      board: [null, null, null, null, null],
+      puzzle: null,
+      feedbackType: "neutral",
+      feedbackText: "",
+      loseReason: ""
+    };
+
+    let lastTickTime = null;
+    let rafId = null;
+
+    function startNewGame() {
+      const firstPuzzle = generateUniqueStagePuzzle(1);
+      gameState = {
+        status: "PLAYING",
+        stage: 1,
+        mistakes: 0,
+        remainingMs: settings.timeLimitSec * 1000,
+        selectedRoom: 0,
+        board: [null, null, null, null, null],
+        puzzle: firstPuzzle,
+        feedbackType: "neutral",
+        feedbackText: I18N[settings.lang].promptPlaceAll,
+        loseReason: ""
+      };
+      lastTickTime = performance.now();
+      hideOverlay();
+      renderAll();
+    }
+
+    function advanceToNextStage() {
+      const nextStage = gameState.stage + 1;
+      const nextPuzzle = generateUniqueStagePuzzle(nextStage);
+      gameState.stage = nextStage;
+      gameState.remainingMs = settings.timeLimitSec * 1000;
+      gameState.selectedRoom = 0;
+      gameState.board = [null, null, null, null, null];
+      gameState.puzzle = nextPuzzle;
+      lastTickTime = performance.now();
+      renderAll();
+    }
+
+    function gameLoop(now) {
+      if (lastTickTime === null) lastTickTime = now;
+      const delta = now - lastTickTime;
+      lastTickTime = now;
+
+      if (gameState.status === "PLAYING") {
+        const safeDelta = Math.min(delta, 250);
+        gameState.remainingMs = Math.max(0, gameState.remainingMs - safeDelta);
+
+        if (gameState.remainingMs <= 0) {
+          finishGame(false, "time");
+        } else {
+          updateTimerDisplay();
+        }
+      }
+
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function finishGame(isWin, reason = "") {
+      gameState.status = isWin ? "WON" : "LOST";
+      gameState.loseReason = reason;
+
+      records.plays += 1;
+      if (isWin) {
+        records.wins += 1;
+        records.bestStage = MAX_STAGES;
+        const remSec = Math.ceil(gameState.remainingMs / 1000);
+        if (remSec > records.bestRemainingSec) {
+          records.bestRemainingSec = remSec;
+        }
+        playEventSound("win");
+        triggerVisualEffect("win");
+      } else {
+        const reached = Math.max(gameState.stage - 1, 0);
+        if (reached > records.bestStage) {
+          records.bestStage = reached;
+        }
+        playEventSound("lose");
+        triggerVisualEffect("lose");
+      }
+      saveRecords(records);
+      renderAll();
+      showEndOverlay();
+    }
+
+    /* =========================================================
+       6. PLAYER ACTIONS & HINT
+    ========================================================= */
+    function selectRoom(roomIdx) {
+      if (gameState.status !== "PLAYING") return;
+      if (roomIdx < 0 || roomIdx > 4) return;
+      gameState.selectedRoom = roomIdx;
+      renderBoardAndSuspects();
+    }
+
+    function assignSuspectToSelectedRoom(suspectSlot) {
+      if (gameState.status !== "PLAYING") return;
+      if (suspectSlot < 0 || suspectSlot > 4) return;
+
+      for (let i = 0; i < 5; i++) {
+        if (gameState.board[i] === suspectSlot) {
+          gameState.board[i] = null;
+        }
+      }
+      gameState.board[gameState.selectedRoom] = suspectSlot;
+
+      const nextEmpty = gameState.board.findIndex((v) => v === null);
+      if (nextEmpty !== -1) {
+        gameState.selectedRoom = nextEmpty;
+      }
+      renderBoardAndSuspects();
+    }
+
+    function clearSelectedRoom() {
+      if (gameState.status !== "PLAYING") return;
+      gameState.board[gameState.selectedRoom] = null;
+      renderBoardAndSuspects();
+    }
+
+    function clearAllRooms() {
+      if (gameState.status !== "PLAYING") return;
+      gameState.board = [null, null, null, null, null];
+      gameState.selectedRoom = 0;
+      renderBoardAndSuspects();
+    }
+
+    function requestHint() {
+      if (gameState.status !== "PLAYING") return;
+      const t = I18N[settings.lang];
+      const sol = gameState.puzzle.solution;
+
+      const candidateRooms = [];
+      for (let r = 0; r < 5; r++) {
+        if (gameState.board[r] !== sol[r]) {
+          candidateRooms.push(r);
+        }
+      }
+
+      if (candidateRooms.length === 0) {
+        gameState.feedbackType = "ok";
+        gameState.feedbackText = t.hintAllCorrect;
+        renderFeedback();
+        return;
+      }
+
+      const targetRoom = candidateRooms[Math.floor(Math.random() * candidateRooms.length)];
+      const rightSuspectSlot = sol[targetRoom];
+      const personName = t.people[gameState.puzzle.pickedIndices[rightSuspectSlot]];
+
+      gameState.selectedRoom = targetRoom;
+      gameState.feedbackType = "warn";
+      gameState.feedbackText = t.hintText(personName, targetRoom + 1);
+      renderBoardAndSuspects();
+      renderFeedback();
+    }
+
+    function submitArrangement() {
+      if (gameState.status !== "PLAYING") return;
+      const t = I18N[settings.lang];
+
+      if (gameState.board.some((v) => v === null)) {
+        gameState.feedbackType = "warn";
+        gameState.feedbackText = t.errIncomplete;
+        renderFeedback();
+        return;
+      }
+
+      const isCorrect = gameState.board.every((val, idx) => val === gameState.puzzle.solution[idx]);
+      if (isCorrect) {
+        const culpritSlot = gameState.puzzle.solution[gameState.puzzle.crimeRoom];
+        const culpritName = t.people[gameState.puzzle.pickedIndices[culpritSlot]];
+
+        if (gameState.stage >= MAX_STAGES) {
+          finishGame(true);
+        } else {
+          playEventSound("stage_clear");
+          triggerVisualEffect("stage_clear");
+          gameState.feedbackType = "ok";
+          gameState.feedbackText = t.stageClearMsg(gameState.stage, culpritName);
+          advanceToNextStage();
+        }
+      } else {
+        gameState.mistakes += 1;
+        if (gameState.mistakes >= MAX_MISTAKES) {
+          finishGame(false, "mistakes");
+        } else {
+          playEventSound("mistake");
+          triggerVisualEffect("mistake");
+          gameState.feedbackType = "bad";
+          gameState.feedbackText = t.errWrong(gameState.mistakes, MAX_MISTAKES);
+          renderAll();
+        }
+      }
+    }
+
+    /* =========================================================
+       7. PAUSE, FOCUS HANDLING, OPTIONS & DIFFICULTY TOOLS
+    ========================================================= */
+    function togglePause() {
+      if (gameState.status === "PLAYING") {
+        gameState.status = "PAUSED";
+        renderAll();
+        showPauseOverlay();
+      } else if (gameState.status === "PAUSED") {
+        gameState.status = "PLAYING";
+        lastTickTime = performance.now();
+        hideOverlay();
+        renderAll();
+      }
+    }
+
+    function handleModalPrimary() {
+      if (gameState.status === "PAUSED") {
+        togglePause();
+      } else {
+        startNewGame();
+      }
+    }
+
+    function handleModalSecondary() {
+      if (gameState.status === "PAUSED") {
+        startNewGame();
+      } else {
+        const t = I18N[settings.lang];
+        hideOverlay();
+        gameState.feedbackType = "warn";
+        gameState.feedbackText = t.giveUpMsg;
+        renderFeedback();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && gameState.status === "PLAYING") {
+        gameState.status = "PAUSED";
+        renderAll();
+        showPauseOverlay();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (gameState.status === "PLAYING") {
+        gameState.status = "PAUSED";
+        renderAll();
+        showPauseOverlay();
+      }
+    });
+
+    function setLanguage(lang) {
+      if (!["KR", "EN", "JP"].includes(lang)) return;
+      settings.lang = lang;
+      saveSettings(settings);
+      if (gameState.feedbackType === "neutral") {
+        gameState.feedbackText = I18N[lang].promptPlaceAll;
+      }
+      renderAll();
+      if (gameState.status === "PAUSED") showPauseOverlay();
+      if (gameState.status === "WON" || gameState.status === "LOST") showEndOverlay();
+    }
+
+    function toggleMute() {
+      settings.muted = !settings.muted;
+      saveSettings(settings);
+      renderTopControls();
+    }
+
+    function toggleReduceMotion() {
+      settings.reduceMotion = !settings.reduceMotion;
+      saveSettings(settings);
+      document.body.classList.toggle("reduce-motion", settings.reduceMotion);
+      renderTopControls();
+    }
+
+    function changeTimeLimit(val) {
+      const num = parseInt(val, 10);
+      if (![120, 180, 240].includes(num)) return;
+      settings.timeLimitSec = num;
+      saveSettings(settings);
+      startNewGame();
+    }
+
+    function corruptStorageForTest() {
+      localStorage.setItem(STORAGE_KEY_RECORDS, "{corrupted_json_data: ???");
+      localStorage.setItem(STORAGE_KEY_SETTINGS, "INVALID_PAYLOAD");
+      records = safeLoadRecords();
+      settings = safeLoadSettings();
+      document.body.classList.toggle("reduce-motion", settings.reduceMotion);
+      startNewGame();
+      gameState.feedbackType = "ok";
+      gameState.feedbackText = I18N[settings.lang].corruptTested;
+      renderAll();
+    }
+
+    function resetSavedRecords() {
+      localStorage.removeItem(STORAGE_KEY_RECORDS);
+      records = safeLoadRecords();
+      gameState.feedbackType = "ok";
+      gameState.feedbackText = I18N[settings.lang].storageResetDone;
+      renderAll();
+    }
+
+    /* =========================================================
+       8. KEYBOARD INPUT (Card 1 & Card 2)
+    ========================================================= */
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      const key = e.key.toLowerCase();
+
+      if (key === "p") {
+        e.preventDefault();
+        togglePause();
+        return;
+      }
+      if (key === "r") {
+        e.preventDefault();
+        startNewGame();
+        return;
+      }
+
+      if (gameState.status !== "PLAYING") return;
+
+      if (key === "h") {
+        e.preventDefault();
+        requestHint();
+      } else if (key === "a" || key === "arrowleft" || key === "w" || key === "arrowup") {
+        e.preventDefault();
+        selectRoom((gameState.selectedRoom + 4) % 5);
+      } else if (key === "d" || key === "arrowright" || key === "s" || key === "arrowdown") {
+        e.preventDefault();
+        selectRoom((gameState.selectedRoom + 1) % 5);
+      } else if (["1", "2", "3", "4", "5"].includes(key)) {
+        e.preventDefault();
+        assignSuspectToSelectedRoom(parseInt(key, 10) - 1);
+      } else if (key === "backspace" || key === "x" || key === "delete") {
+        e.preventDefault();
+        clearSelectedRoom();
+      } else if (key === "enter" || key === " ") {
+        if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+        e.preventDefault();
+        submitArrangement();
+      }
+    });
+
+    /* =========================================================
+       9. RENDERING
+    ========================================================= */
+    function formatTime(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById("valTime");
+      el.textContent = formatTime(gameState.remainingMs);
+      if (gameState.remainingMs <= 30000) {
+        el.className = "stat-value bad";
+      } else if (gameState.remainingMs <= 60000) {
+        el.className = "stat-value warn";
+      } else {
+        el.className = "stat-value";
+      }
+    }
+
+    function renderStageDots() {
+      const t = I18N[settings.lang];
+      document.getElementById("uiStageProgressLabel").textContent = t.stage;
+      const dots = document.getElementById("stageDots");
+      dots.innerHTML = "";
+      for (let i = 1; i <= MAX_STAGES; i++) {
+        const pip = document.createElement("div");
+        let cls = "stage-pip";
+        if (gameState.status === "WON" || i < gameState.stage) {
+          cls += " done";
+        } else if (i === gameState.stage && gameState.status !== "LOST") {
+          cls += " current";
+        }
+        pip.className = cls;
+        dots.appendChild(pip);
+      }
+    }
+
+    function renderTopControls() {
+      const t = I18N[settings.lang];
+      document.getElementById("uiTitle").textContent = t.title;
+      document.getElementById("uiSubtitle").textContent = t.subtitle;
+
+      document.getElementById("langKR").classList.toggle("active", settings.lang === "KR");
+      document.getElementById("langEN").classList.toggle("active", settings.lang === "EN");
+      document.getElementById("langJP").classList.toggle("active", settings.lang === "JP");
+
+      document.getElementById("btnMute").textContent = settings.muted ? t.soundOff : t.soundOn;
+      document.getElementById("btnMotion").textContent = settings.reduceMotion ? t.motionOff : t.motionOn;
+      document.getElementById("btnPause").textContent = gameState.status === "PAUSED" ? t.resumeBtn : t.pauseBtn;
+      document.getElementById("btnRestart").textContent = t.restartBtn;
+    }
+
+    function renderStatus() {
+      const t = I18N[settings.lang];
+      document.getElementById("lblStage").textContent = t.stage;
+      document.getElementById("valStage").textContent = `${gameState.stage} / ${MAX_STAGES}`;
+
+      document.getElementById("lblTime").textContent = t.timeLeft;
+      updateTimerDisplay();
+
+      document.getElementById("lblMistakes").textContent = t.mistakes;
+      const mEl = document.getElementById("valMistakes");
+      mEl.textContent = `${gameState.mistakes} / ${MAX_MISTAKES}`;
+      mEl.className = gameState.mistakes >= 3 ? "stat-value bad" : "stat-value";
+
+      document.getElementById("lblCrimeRoom").textContent = t.crimeScene;
+      document.getElementById("valCrimeRoom").textContent = t.roomLabel(gameState.puzzle.crimeRoom + 1);
+
+      document.getElementById("lblState").textContent = t.status;
+      const sEl = document.getElementById("valState");
+      if (gameState.status === "PLAYING") {
+        sEl.textContent = t.playing;
+        sEl.className = "stat-value ok";
+      } else if (gameState.status === "PAUSED") {
+        sEl.textContent = t.paused;
+        sEl.className = "stat-value warn";
+      } else if (gameState.status === "WON") {
+        sEl.textContent = t.won;
+        sEl.className = "stat-value ok";
+      } else {
+        sEl.textContent = t.lost;
+        sEl.className = "stat-value bad";
+      }
+    }
+
+    function renderBoardAndSuspects() {
+      const t = I18N[settings.lang];
+      document.getElementById("uiBoardTitle").textContent = t.boardTitle;
+      document.getElementById("uiSelectedHint").textContent = t.selectedHint(gameState.selectedRoom + 1);
+      document.getElementById("uiSuspectPoolLabel").textContent = t.suspectPoolLabel;
+
+      const roomsContainer = document.getElementById("roomsContainer");
+      roomsContainer.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const isCrime = i === gameState.puzzle.crimeRoom;
+        const isSelected = i === gameState.selectedRoom;
+        const slotVal = gameState.board[i];
+        const personGlobalIdx = slotVal !== null ? gameState.puzzle.pickedIndices[slotVal] : null;
+        const personName = personGlobalIdx !== null ? t.people[personGlobalIdx] : null;
+
+        const div = document.createElement("div");
+        div.className = `room-slot${isSelected ? " selected" : ""}${isCrime ? " crime-room" : ""}`;
+        div.setAttribute("role", "button");
+        div.setAttribute("tabindex", "0");
+        div.onclick = () => selectRoom(i);
+
+        div.innerHTML = `
+          <div class="room-top">
+            <div class="room-num">${t.roomLabel(i + 1)}</div>
+            ${isCrime ? `<span class="crime-badge">${t.crimeBadge}</span>` : ""}
+          </div>
+          <div class="room-art">${render3DRoomArtSvg(isCrime, personName !== null)}</div>
+          <div class="occupant-box">
+            ${personName ? renderAvatarSvg(personGlobalIdx, 22) : ""}
+            <div class="occupant-name ${personName ? "" : "occupant-empty"}">
+              ${personName || t.emptySlot}
+            </div>
+          </div>
+        `;
+        roomsContainer.appendChild(div);
+      }
+
+      const suspectsContainer = document.getElementById("suspectsContainer");
+      suspectsContainer.innerHTML = "";
+      for (let s = 0; s < 5; s++) {
+        const globalIdx = gameState.puzzle.pickedIndices[s];
+        const name = t.people[globalIdx];
+        const isPlaced = gameState.board.includes(s);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `suspect-btn${isPlaced ? " placed" : ""}`;
+        btn.innerHTML = `${renderAvatarSvg(globalIdx, 24)}<span class="suspect-label">[${s + 1}] ${name}</span>`;
+        btn.disabled = gameState.status !== "PLAYING";
+        btn.onclick = () => assignSuspectToSelectedRoom(s);
+        suspectsContainer.appendChild(btn);
+      }
+
+      document.getElementById("btnSubmit").textContent = t.submitBtn;
+      document.getElementById("btnHint").textContent = t.hintBtn;
+      document.getElementById("btnClearSlot").textContent = t.clearSlotBtn;
+      document.getElementById("btnClearAll").textContent = t.clearAllBtn;
+      const locked = gameState.status !== "PLAYING";
+      document.getElementById("btnSubmit").disabled = locked;
+      document.getElementById("btnHint").disabled = locked;
+      document.getElementById("btnClearSlot").disabled = locked;
+      document.getElementById("btnClearAll").disabled = locked;
+    }
+
+    function renderClues() {
+      const t = I18N[settings.lang];
+      document.getElementById("uiCluesTitle").textContent = t.cluesTitle;
+      document.getElementById("uiDynamicTag").textContent = t.dynamicTag;
+
+      const list = document.getElementById("clueList");
+      list.innerHTML = "";
+      const getName = (slot) => t.people[gameState.puzzle.pickedIndices[slot]];
+
+      gameState.puzzle.clues.forEach((c, idx) => {
+        const li = document.createElement("li");
+        li.className = "clue-item";
+        let text = "";
+        if (c.type === "exact") text = t.clues.exact(getName(c.p), c.r + 1);
+        else if (c.type === "notExact") text = t.clues.notExact(getName(c.p), c.r + 1);
+        else if (c.type === "endRoom") text = t.clues.endRoom(getName(c.p));
+        else if (c.type === "notEndRoom") text = t.clues.notEndRoom(getName(c.p));
+        else if (c.type === "adjacent") text = t.clues.adjacent(getName(c.p1), getName(c.p2));
+        else if (c.type === "notAdjacent") text = t.clues.notAdjacent(getName(c.p1), getName(c.p2));
+        else if (c.type === "leftOf") text = t.clues.leftOf(getName(c.p1), getName(c.p2));
+        else if (c.type === "immediateLeft") text = t.clues.immediateLeft(getName(c.p1), getName(c.p2));
+        li.innerHTML = `<span class="clue-num">${idx + 1}</span><span>${text}</span>`;
+        list.appendChild(li);
+      });
+    }
+
+    function renderFeedback() {
+      const box = document.getElementById("feedbackBox");
+      box.className = "feedback-box";
+      if (gameState.feedbackType === "ok") box.classList.add("ok");
+      if (gameState.feedbackType === "bad") box.classList.add("bad");
+      if (gameState.feedbackType === "warn") box.classList.add("warn");
+      box.textContent = gameState.feedbackText;
+    }
+
+    function renderBottomPanels() {
+      const t = I18N[settings.lang];
+      document.getElementById("uiRulesHeader").textContent = t.rulesHeader;
+      document.getElementById("uiRulesBody").textContent = t.rulesBody;
+      document.getElementById("uiControlsBody").textContent = t.controlsBody;
+
+      document.getElementById("uiLabHeader").textContent = t.labHeader;
+      document.getElementById("lblTimeSetting").textContent = t.timeSetting;
+      document.getElementById("optTime240").textContent = t.optTime240;
+      document.getElementById("optTime180").textContent = t.optTime180;
+      document.getElementById("optTime120").textContent = t.optTime120;
+      document.getElementById("timeLimitSelect").value = String(settings.timeLimitSec);
+      document.getElementById("btnCorruptTest").textContent = t.corruptBtn;
+      document.getElementById("btnResetStorage").textContent = t.resetStorageBtn;
+      document.getElementById("recordSummary").textContent = t.recordSummary(records);
+    }
+
+    function showPauseOverlay() {
+      const t = I18N[settings.lang];
+      document.getElementById("modalTitle").textContent = t.pausedTitle;
+      document.getElementById("modalMainMsg").textContent = t.pausedDetail;
+      document.getElementById("modalSubMsg").textContent = "";
+      document.getElementById("modalPrimaryBtn").textContent = t.resumeBtn;
+      document.getElementById("modalSecondaryBtn").textContent = t.restartBtn;
+      document.getElementById("overlay").classList.add("show");
+    }
+
+    function showEndOverlay() {
+      const t = I18N[settings.lang];
+      const isWin = gameState.status === "WON";
+      document.getElementById("modalTitle").textContent = isWin ? t.winHeadline : t.loseHeadline;
+      document.getElementById("modalMainMsg").textContent = isWin
+        ? t.winDetail(Math.ceil(gameState.remainingMs / 1000), gameState.mistakes)
+        : (gameState.loseReason === "time" ? t.loseTimeDetail : t.loseMistakeDetail);
+      document.getElementById("modalSubMsg").textContent = t.recordSummary(records);
+      document.getElementById("modalPrimaryBtn").textContent = t.restartBtn;
+      document.getElementById("modalSecondaryBtn").textContent = t.giveUpBtn;
+      document.getElementById("overlay").classList.add("show");
+    }
+
+    function hideOverlay() {
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    function renderAll() {
+      renderTopControls();
+      renderStageDots();
+      renderStatus();
+      renderBoardAndSuspects();
+      renderClues();
+      renderFeedback();
+      renderBottomPanels();
+    }
+
+    // Boot
+    document.body.classList.toggle("reduce-motion", settings.reduceMotion);
+    startNewGame();
+    rafId = requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
